@@ -1,31 +1,54 @@
-import Image from "next/image";
-import Link from "next/link";
-import './globals.css';
+import Link from 'next/link';
+import { FaEarListen, FaMicrophone, FaPuzzlePiece, FaRegImages } from 'react-icons/fa6';
+import DemoButtons from '@/components/DemoButtons';
+import TryIt from '@/components/TryIt';
+import { query } from '@/lib/db';
+import { MODES } from '@/lib/learning';
+import { getT } from '@/lib/locale';
 
-export default function Home() {
+const ICONS = { karty: FaRegImages, najdi: FaEarListen, poskladaj: FaPuzzlePiece, povedz: FaMicrophone };
+// Prvé slovo je hľadané, číslo určuje jeho miesto medzi obrázkami.
+const ROUNDS = [['mačka', 1, 'pes', 'slon'], ['jablko', 2, 'hruška', 'citrón'], ['autobus', 0, 'lietadlo', 'električka'], ['tekvica', 1, 'mrkva', 'cibuľa']];
+
+export default async function Home() {
+  const t = await getT();
+  const names = ROUNDS.flat().filter((item) => typeof item === 'string');
+  const words = await query(
+    `SELECT w.id, w.sk, w.syllables, w.image FROM words w JOIN topics t ON t.id = w.topic_id
+     WHERE t.slug IS NOT NULL AND w.sk = ANY($1::text[])`, [names]
+  );
+  const find = (sk) => words.find((word) => word.sk === sk);
+  const rounds = ROUNDS.map(([target, place, ...others]) => ({
+    target: find(target), choices: others.toSpliced(place, 0, target).map(find),
+  }));
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white text-green-600 p-4 border-box">
-      <header className="text-center mb-8">
-        <h1 className="text-4xl font-bold">Vitajte v Slovenský pre deti!</h1>
-        <p className="text-xl mt-2">Učte sa slovenský jazyk zábavne a ľahko</p>
-      </header>
-      <main className="flex flex-col items-center">
-        <Image
-          src="/mascot.png"
-          alt="maskot"
-          width={150}
-          height={150}
-          className="mb-6"
-        />
-        <Link href="/login" legacyBehavior>
-          <a className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full text-lg transition duration-300">
-            Začať učenie
-          </a>
-        </Link>
-      </main>
-      <footer className="mt-8">
-        <p className="text-center text-sm">© 2024 Slovenský pre deti. Všetky práva vyhradené.</p>
-      </footer>
-    </div>
+    <main id="obsah">
+      <section className="hero">
+        <div className="hero-text">
+          <h1>{t('home.title')}</h1>
+          <p>{t('home.lead')}</p>
+          <Link href="/temy" className="button button-large">{t('home.start')}</Link>
+        </div>
+        <TryIt rounds={rounds} />
+      </section>
+      <section className="page ways">
+        <h2>{t('home.gamesTitle')}</h2>
+        <ul>
+          {MODES.map((mode) => {
+            const Icon = ICONS[mode];
+            return <li key={mode}><Icon aria-hidden="true" /><h3>{t(`mode.${mode}`)}</h3><p>{t(`mode.${mode}.text`)}</p></li>;
+          })}
+        </ul>
+        <p className="ways-note">{t('home.syllables')}</p>
+      </section>
+      <section className="teachers">
+        <div className="page">
+          <h2>{t('home.teacherTitle')}</h2>
+          <p>{t('home.teacherText')}</p>
+          <DemoButtons />
+        </div>
+      </section>
+    </main>
   );
 }

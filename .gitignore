@@ -38,3 +38,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# example of environment variables is safe to commit
+!.env.example
+
+# user accounts must never be committed
+/data/

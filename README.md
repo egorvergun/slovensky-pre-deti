@@ -1,101 +1,83 @@
 # Slovenský pre deti
 
-This is a web application designed for learning vocabulary and language skills, built with Next.js. The project is aimed at children and features engaging learning modules, quizzes, and progress tracking. The application supports two user roles – teachers and students – each with its own set of functionalities.
+A web app that teaches Slovak vocabulary to children who speak Ukrainian. Children listen to words, find pictures, build words from letters and say them aloud. Teachers run a class, see who practises and which words are hard, and add their own topics.
 
-## Project Features
+It started as my bachelor's project at the Technical University of Košice and has since been rebuilt.
 
-- **User Registration and Login**  
-  Users can sign up and log in to the system. Based on their role, different pages and functionalities are available:
-  - **Students:** Access learning modules, take quizzes, and view their results.
-  - **Teachers:** Add new topics, monitor student progress and statistics, and manage the content.
+![Home page](docs/home.png)
 
-- **Learning System**  
-  The learning module includes:
-  - A topic selection interface (data is loaded from the `public/data.json` file).
-  - Display of cards that include images and words.
-  - Hints and audio support using the Web Speech API for both speech recognition and speech synthesis.
-  - Interactive elements to facilitate an engaging learning experience.
+## What it does
 
-- **Topic Management**  
-  Teachers can add new topics and upload images through a dedicated form on the `/edit` page. All topic data is stored in a JSON file and displayed on the topic selection and statistics pages.
+**For children**
+- 7 topics with 70 illustrated words, split into two-colour syllables like in a Slovak primer (šlabikár)
+- 4 games per topic: word cards, find the picture, build the word, say it
+- Stars for each game, a daily streak, and review of words that are due (Leitner spaced repetition)
+- Works without an account; an account saves progress
 
-- **Results and Statistics**  
-  Detailed statistics regarding completed tasks and quiz results are saved for each user. Teachers can review aggregated data for their students via API endpoints and dedicated pages.
+**For teachers**
+- A class that children join with a code
+- A class register of the last 14 days, the hardest words, and each child's results
+- Own topics with pictures, visible only to that class
 
-- **Security**  
-  Authentication is handled using JWT tokens. API requests are secured by verifying tokens and user roles.
+The interface is in Slovak and Ukrainian and works on phones and with a keyboard.
 
-## Technologies
+| Topics | Game | Class |
+|---|---|---|
+| ![Topics](docs/topics.png) | ![Game](docs/game.png) | ![Class](docs/class.png) |
 
-- **Next.js 15** – Server-side rendering, routing, and API routes.
-- **React** – Flexible UI built with a component-based architecture.
-- **Tailwind CSS** – Styling and responsive design.
-- **JWT** – User authentication and session management.
-- **React Icons** – Icon library for visual elements.
-- **Node.js API** – File system operations for uploading and storing data.
+## Run it
 
-## Project Structure
+You need [Node.js](https://nodejs.org) 20 or newer. No database installation is needed.
 
-- **app/**  
-  Contains the application pages:
-  - `page.js` – The main landing page.
-  - `login/page.js` – Login form for user authentication.
-  - `register/page.js` – User registration form.
-  - `choose-role/page.js`, `topics/page.js` – Role selection and topic selection pages.
-  - `learning/page.js` – The learning module.
-  - `result/page.js` – Quiz results page.
-  - `stats/page.js` – Statistics pages for both students and teachers.
-  - `edit/page.js` – Form for adding or editing topics.
+**Windows:** double-click `start.bat`.
 
-- **app/api/**  
-  API routes for handling:
-  - Authentication (`/api/login`, `/api/register`).
-  - Topic management (`/api/add-topic`, `/api/topics`).
-  - Saving results (`/api/save-result`).
-  - Retrieving statistics for students (`/api/student-stats`) and teachers (`/api/teacher-stats`).
+**Any system:**
 
-- **public/**  
-  Publicly accessible files:
-  - `images/` – Directory for uploaded images.
-  - `data.json` – Data file containing topics and images for learning.
-  - `users.json` – Contains user data (both teachers and students).
+```bash
+npm install
+npm run build
+npm start
+```
 
-- **context/**  
-  User context (`UserContext.js`) for managing information about the authenticated user.
+Open http://localhost:3000. The home page has buttons that open a demo class or a demo pupil without registration.
 
-## Installation and Running
+For development use `npm run dev`. To use a PostgreSQL server, set `DATABASE_URL` in `.env.local` (see `.env.example`).
 
-1. **Clone the Repository:**
+## How it is built
 
-   ```bash
-   git clone https://github.com/egorvergun/SlovakEasy
-   cd bk_pr
+- **Next.js 15 and React 19.** Pages are rendered on the server; only the games and forms run in the browser.
+- **PostgreSQL.** Locally it runs inside the app through [PGlite](https://pglite.dev); with `DATABASE_URL` the same SQL runs on a server.
+- **Sessions** are random tokens in an httpOnly cookie. The database stores only their hash.
+- **Web Speech API** reads words aloud and recognises pronunciation. A word is accepted at 70% similarity or more (Levenshtein distance).
 
-2. **Install Dependencies:**
+```mermaid
+erDiagram
+  users ||--o| classes : teaches
+  classes |o--o{ users : "has pupils"
+  users ||--o{ sessions : has
+  users ||--o{ results : plays
+  users ||--o{ word_progress : learns
+  users |o--o{ topics : creates
+  users ||--o{ images : uploads
+  topics ||--o{ words : contains
+  topics |o--o{ results : "is played in"
+  words ||--o{ word_progress : "is tracked in"
+```
 
-**Use either npm or yarn:**
-    npm install
-    # or
-    yarn install
+| Folder | Contents |
+|---|---|
+| `src/app` | Pages and API routes |
+| `src/components` | Games, forms and shared elements |
+| `src/lib` | Database, sign-in, learning rules, translations |
+| `tests` | Tests of learning rules, access rights and the API |
 
-3. **Run in Development Mode:**
+## Tests
 
-    npm run dev
-    # or
-    yarn dev
+```bash
+npm run build
+npm test
+```
 
-The application will be accessible at http://localhost:3000.
+## Browser support for speech
 
-## Additional Information
-
-**Web Speech API:**
-The application utilizes the Web Speech API for speech recognition and synthesis, which is supported by modern browsers. For example, the SpeechRecognition (or webkitSpeechRecognition) interface is used for recognizing spoken words, whereas speechSynthesis is used for converting text to speech.
-
-**Performance Optimizations:**
-The application uses Turbopack to speed up the build and development process.
-
-**Data Storage:**
-User information is stored in users.json, while topics and images data are stored in data.json.
-
-**Authentication and Authorization:**
-JWT is used for secure authentication. Ensure that all API routes check for valid tokens and correct user roles before processing requests.
+Speech recognition works in Chrome and needs an internet connection. Reading aloud needs a Slovak voice; Edge has one built in, elsewhere it depends on the system. The other games work without either.

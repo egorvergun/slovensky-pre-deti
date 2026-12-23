@@ -1,28 +1,28 @@
 {
-  "name": "bk_pr",
-  "version": "0.1.0",
+  "name": "slovensky-pre-deti",
+  "version": "2.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "test": "node --test tests/learning.test.mjs tests/api.test.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/shantell-sans": "^5.3.1",
+    "@fontsource/andika": "^5.3.1",
     "bcryptjs": "^2.4.3",
-    "formidable": "^3.5.2",
-    "jsonwebtoken": "^9.0.2",
-    "jwt-decode": "^4.0.0",
-    "mongoose": "^8.9.2",
-    "next": "^15.1.6",
-    "react": "^19.0.0-rc-de68d2f4-20241204",
-    "react-dom": "^19.0.0-rc-de68d2f4-20241204",
-    "react-icons": "^5.4.0"
+    "next": "^15.5.31",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0"
   },
-  "devDependencies": {
-    "eslint": "^8",
-    "eslint-config-next": "15.0.3",
-    "postcss": "^8",
-    "tailwindcss": "^3.4.1"
+  "overrides": {
+    "postcss": "^8.5.35"
   }
 }

@@ -1,30 +1,28 @@
-import { UserProvider } from '../context/UserContext';
+import '@fontsource/andika/400.css';
+import '@fontsource/andika/700.css';
+import '@fontsource-variable/shantell-sans';
+import './globals.css';
+import Header from '@/components/Header';
+import { LocaleProvider } from '@/components/Locale';
+import { currentUser } from '@/lib/auth';
+import { getLocale, getT } from '@/lib/locale';
 
-export const metadata = {
-  title: 'Jazyková Aplikácia',
-  description: 'Jazyková učebná aplikácia',
-  viewport: 'width=device-width, initial-scale=1',
-  themeColor: '#ffffff',
-  manifest: '/manifest.json',
-  icons: {
-    icon: '/favicon.ico',
-  },
-};
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#d5e8f8' };
 
-export default function RootLayout({ children }) {
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: { default: t('app'), template: `%s | ${t('app')}` }, description: t('app.description') };
+}
+
+export default async function RootLayout({ children }) {
+  const [locale, user] = [await getLocale(), await currentUser()];
   return (
-    <html lang="sk">
-      <head>
-        <meta httpEquiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' https:; font-src 'self' data: https:;" />
-        <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
-        <meta httpEquiv="X-Frame-Options" content="SAMEORIGIN" />
-        <meta httpEquiv="X-XSS-Protection" content="1; mode=block" />
-        <meta name="referrer" content="strict-origin-when-cross-origin" />
-      </head>
+    <html lang={locale}>
       <body>
-        <UserProvider>
+        <LocaleProvider locale={locale}>
+          <Header user={user && { role: user.role }} />
           {children}
-        </UserProvider>
+        </LocaleProvider>
       </body>
     </html>
   );
